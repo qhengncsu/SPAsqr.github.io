@@ -8,11 +8,11 @@ has_children: false
 
 # **Workflow 1: LOCO PGS + SPA<sub>SQR</sub>**
 
-SPA<sub>SQR</sub> uses **leave-one-chromosome-out (LOCO) polygenic scores (PGS)** to account for relatedness and substantially improve power. Before fitting the null model for a chromosome, it subtracts the LOCO PGS trained on all other chromosomes from the trait. LOCO PGS from linear models work well as offsets. Here we use [**LDAK-KVIK**](https://dougspeed.com/ldak-kvik/) or [**REGENIE**](https://rgcgithub.github.io/regenie/) to train them.
+SPA<sub>SQR</sub> uses **leave-one-chromosome-out (LOCO) polygenic scores (PGS)** as offsets to account for relatedness and improve power. For each chromosome, GRAB subtracts the score trained on all other chromosomes from the trait before fitting the null model. Scores from linear models work well as offsets in quantile regression. You can train them with [**LDAK-KVIK**](https://dougspeed.com/ldak-kvik/) or [**REGENIE**](https://rgcgithub.github.io/regenie/).
 
 ## Inputs
 
-The [`data/`](https://github.com/qhengncsu/SPAsqr.github.io/tree/main/data) folder contains all the example inputs.
+The [`data/`](https://github.com/qhengncsu/SPAsqr.github.io/tree/main/data) folder contains the input files for this example.
 
 ```
 simu_geno.{bed,bim,fam}    PLINK 1 genotypes (5000 subjects, 5000 variants, 22 autosomes, 1250 families of 4)
@@ -26,7 +26,7 @@ S00001  S00001  0     0.0065558   -0.0190989  0.00331922   0.00574267  0.4476112
 S00002  S00002  1     0.00947819  -0.0120386  -0.0226929   0.0132888   -1.28469274    0.626376502
 ```
 
-We test two traits, `Quantitative1` and `Quantitative2`, adjusting for `MALE` and `PC1`–`PC4`. GRAB adds the intercept automatically. LDAK-KVIK and REGENIE expect the phenotype file to start with `FID IID`. If you use GRAB alone, a single `IID` column is also sufficient.
+We analyze two traits, `Quantitative1` and `Quantitative2`, adjusting for `MALE` and `PC1`–`PC4`. GRAB adds the intercept automatically. LDAK-KVIK and REGENIE expect the first two columns of the phenotype file to be `FID` and `IID`. GRAB also accepts files that start with `IID` alone.
 
 ## Complete pipeline
 
@@ -67,7 +67,7 @@ EOF
 ./grab2 --int-pheno --pheno simu_geno.pheno --pheno-name Quantitative1,Quantitative2 --out simu_geno_int
 ```
 
-We first apply a rank-based inverse normal transformation (RINT) to each trait. In our UK Biobank analyses, we generally found more associations after RINT, possibly because the LOCO PGS explained more of the variance in the transformed trait. The command writes `simu_geno_int.txt` with the original `FID IID` columns and the transformed trait values.
+We recommend applying a rank-based inverse normal transformation (RINT) to each trait before analysis. In our UK Biobank analyses, we typically saw greater power after RINT, possibly because the LOCO PGS explained more of the variance in the transformed trait. The command writes the original `FID` and `IID` columns and the transformed traits to `simu_geno_int.txt`.
 
 ```
 $ head -3 simu_geno_int.txt
@@ -87,7 +87,7 @@ S00002  S00002  -1.28887908    0.636848104
     --max-threads 8
 ```
 
-LDAK-KVIK trains the LOCO PGS on the transformed traits and writes one file per trait. The file name follows the trait order in the phenotype file. Here, `ldak_step1.step1.pheno1.loco.prs` is for Quantitative1 and `ldak_step1.step1.pheno2.loco.prs` is for Quantitative2. Each row represents a participant. Each chromosome column gives that participant's PGS trained on all other chromosomes.
+LDAK-KVIK trains the LOCO PGS on the transformed traits and writes one file per trait. In this example, `ldak_step1.step1.pheno1.loco.prs` contains the scores for `Quantitative1`, and `ldak_step1.step1.pheno2.loco.prs` contains the scores for `Quantitative2`. Each row represents one participant. The columns `Chr1` through `Chr22` give that participant’s score with the corresponding chromosome left out.
 
 ```
 $ head -3 ldak_step1.step1.pheno1.loco.prs
@@ -96,7 +96,7 @@ S00001  S00001  0.2954   0.3367   0.2901        0.3047
 S00002  S00002  -0.3886  -0.4240  -0.3571       -0.4109
 ```
 
-We use the same genotype file for both steps in this example. In practice, the LOCO PGS is usually trained on a few hundred thousand genotyped SNPs, and association testing uses the full set of imputed variants.
+We use the same genotype file to train the LOCO PGS and test for association in this example. You can choose different sets of variants for the two steps. A common approach is to train the scores on a few hundred thousand genotyped SNPs and then test the full set of imputed variants.
 
 ### 3. Build the prediction list
 
@@ -107,7 +107,7 @@ Quantitative2   $(pwd)/ldak_step1.step1.pheno2.loco.prs
 EOF
 ```
 
-The **prediction list** tells GRAB where to find each trait's LOCO PGS file. It uses the same two-column format as REGENIE's `pred.list`: the trait name followed by the absolute path to the file. Here we create the list by hand and use `$(pwd)` to insert the full path to the current directory.
+The **prediction list** tells GRAB where to find each trait’s LOCO PGS file. It uses the same format as REGENIE’s prediction list, with one trait per line and two columns. The first column gives the trait name and the second gives the file path. Here, `$(pwd)` expands to the full path of the current directory.
 
 ### 4. Run SPA<sub>SQR</sub>
 
@@ -122,11 +122,11 @@ The **prediction list** tells GRAB where to find each trait's LOCO PGS file. It 
     --out spasqr_results
 ```
 
-Use the same phenotype file you used to train the LOCO PGS (see the [transformation table](#loco-pgs-scale)), and specify the quantiles to test with `--spasqr-taus`. A single GRAB command fits the null models, tests the variants, and writes a result file for each trait. In this example, the files are `spasqr_results.Quantitative1.SPAsqr` and `spasqr_results.Quantitative2.SPAsqr`.
+Pass GRAB the same phenotype file you used to train the LOCO PGS (see the [transformation table](#loco-pgs-scale)). GRAB fits the null models, tests the variants, and writes one file of summary statistics per trait. Here, the two files are `spasqr_results.Quantitative1.SPAsqr` and `spasqr_results.Quantitative2.SPAsqr`.
 
 ## Output format
 
-Each row gives the results for one variant. With nine quantiles, the default output has 28 columns. The first 10 contain variant information and the combined $p$-value. Two sets of nine columns follow, one for the quantile-specific $p$-values (`LOG10P_tau`) and one for the score statistics (`Z_Norm_tau`). Use `--output-z` to add the nine `Z_tau` columns, bringing the total to 37.
+Each row gives the association results for one variant. With nine quantiles, the default output has 28 columns. The first 10 give variant details, quality control metrics, and the combined $p$-value. The next nine give the quantile-specific $p$-values (`LOG10P_tau`), and the last nine give the corresponding Z scores from the normal approximation (`Z_Norm_tau`).
 
 GRAB reports all $p$-values as $-\log_{10}p$, so a larger value indicates stronger evidence of association. The genome-wide threshold $p < 5\times10^{-8}$ corresponds to `LOG10P > 7.30`. To recover the $p$-value, use `10^(-LOG10P)`. The example below shows the rows for `SNP_1428` and `SNP_2170` in `spasqr_results.Quantitative1.SPAsqr`.
 
@@ -151,16 +151,16 @@ Z_Norm_tau0.1  Z_Norm_tau0.2  Z_Norm_tau0.3  Z_Norm_tau0.4  Z_Norm_tau0.5  Z_Nor
 | Columns | Meaning |
 | --- | --- |
 | `LOG10P_HWE` | $-\log_{10}$ of the Hardy–Weinberg equilibrium $p$-value. |
-| `LOG10P_CCT` | $-\log_{10}$ of the Cauchy-combined $p$-value across all quantiles. Computed in the log domain, so it stays finite even when $p$ would underflow below $10^{-308}$. |
+| `LOG10P_CCT` | $-\log_{10}$ of the Cauchy-combined $p$-value across all quantiles. |
 | `LOG10P_tau<τ>` | $-\log_{10}$ of the saddlepoint $p$-value at each quantile. |
-| `Z_Norm_tau<τ>` | Raw score statistic $S/\sqrt{\operatorname{Var}(S)}$, before saddlepoint correction. |
-| `Z_tau<τ>` | Written with `--output-z`. Signed $Z$-score consistent with `LOG10P_tau`: `sign(Z_Norm_tau) × Φ⁻¹(1 − p/2)`. Nearly identical to `Z_Norm_tau` for common variants; differs for rare ones. |
+| `Z_Norm_tau<τ>` | Z score $S/\sqrt{\operatorname{Var}(S)}$ before saddlepoint correction. |
+| `Z_tau<τ>` | Written with `--output-z`. Signed $Z$-score consistent with `LOG10P_tau`: `sign(Z_Norm_tau) × Φ⁻¹(1 − p/2)`. Nearly identical to `Z_Norm_tau` for common variants, but may differ for rare ones. |
 
 ## Other options
 
 ### REGENIE instead of LDAK-KVIK
 
-REGENIE writes both the LOCO PGS and the prediction list, so one command replaces steps 2 and 3.
+REGENIE writes both the LOCO PGS files and the prediction list, so the first command below replaces steps 2 and 3 of the LDAK-KVIK workflow.
 
 ```bash
 # 2. Train the LOCO PGS with REGENIE (writes simu_geno_regenie_pred.list)
@@ -172,7 +172,7 @@ REGENIE writes both the LOCO PGS and the prediction list, so one command replace
     --bsize 1000 --threads 8 \
     --out simu_geno_regenie
 
-# 3. Run SPAsqr with REGENIE's prediction list
+# 3. Run SPAsqr with REGENIE's LOCO PGS
 ./grab2 --method SPAsqr \
     --bfile simu_geno \
     --pheno simu_geno_int.txt --pheno-name Quantitative1,Quantitative2 \
@@ -183,11 +183,13 @@ REGENIE writes both the LOCO PGS and the prediction list, so one command replace
     --out spasqr_results
 ```
 
-In REGENIE's `.loco` files, each row is a chromosome and each column is a participant, the reverse of the layout in LDAK-KVIK. REGENIE joins `FID` and `IID` with an underscore. GRAB recognizes the format from the header. When you supply the LOCO PGS from LDAK-KVIK, GRAB uses the phenotype as supplied. When you supply the LOCO PGS from REGENIE, GRAB standardizes the phenotype and divides it by the residual standard deviation after covariate adjustment. This is because LDAK-KVIK reports the LOCO PGS on the scale of the training phenotype, whereas REGENIE reports it in units of the residual standard deviation after covariate adjustment. See also [phenotype transformation](#loco-pgs-scale).
+In REGENIE’s `.loco` files, chromosomes are rows and participants are columns. REGENIE joins `FID` and `IID` with an underscore. GRAB recognizes the format from the header.
+
+LDAK-KVIK reports scores on the scale of the training phenotype, so GRAB uses the phenotype as supplied. REGENIE trains its scores on standardized residuals after covariate adjustment. To match that scale, GRAB standardizes the phenotype and divides it by the residual standard deviation after covariate adjustment.
 
 ### Raw phenotypes (without RINT)
 
-To analyze the traits on their original scale, skip step 1. Use `simu_geno.pheno` to train the LOCO PGS with LDAK-KVIK or REGENIE, then pass the same file to GRAB.
+To skip RINT, train the LOCO PGS with LDAK-KVIK or REGENIE using `simu_geno.pheno`, then pass the same file to GRAB.
 
 ```bash
 ./grab2 --method SPAsqr \
@@ -199,8 +201,6 @@ To analyze the traits on their original scale, skip step 1. Use `simu_geno.pheno
     --threads 8 \
     --out spasqr_results
 ```
-
-Make sure the prediction list points to the LOCO PGS trained on the raw traits.
 
 The table below summarizes how to choose the phenotype file and transformation option for analyses with or without RINT.
 {: #loco-pgs-scale }
@@ -229,17 +229,17 @@ Optional:
 
 | Flag | Default | What it does |
 | --- | --- | --- |
-| `--pred-list` | — | LOCO PGS prediction list. Omit to run without an offset. |
-| `--pheno-transform` | depends on the LOCO PGS | Transformation GRAB applies to the trait: `int`, `standardize`, or `raw` (none). Defaults to `raw` with an LDAK-KVIK LOCO PGS and to `int` without `--pred-list`; always `standardize` with a REGENIE LOCO PGS. See the [transformation table](#loco-pgs-scale). |
-| `--pheno-name` | all trait columns | Traits to test, comma-separated. |
+| `--pred-list` | — | Path to the LOCO PGS prediction list. Omit this option to run GRAB without an offset. |
+| `--pheno-transform` | depends on the LOCO PGS | Transformation GRAB applies to the trait: `int`, `standardize`, or `raw` (none). Defaults to `raw` with an LDAK-KVIK LOCO PGS and to `int` without `--pred-list`; always `standardize` with a REGENIE LOCO PGS. See also the [transformation table](#loco-pgs-scale). |
+| `--pheno-name` | all trait columns | List of traits to test, comma-separated. |
 | `--covar` | — | Covariate file; may be the same file as `--pheno`. |
 | `--covar-name` | — | Covariate columns, comma-separated. |
 | `--spasqr-taus` | `0.1,0.3,0.5,0.7,0.9` | Quantile levels to test (max 20). |
 | `--spasqr-h-scale` | `3` | Bandwidth divisor in `h = IQR / k`. A larger divisor gives less smoothing. |
-| `--output-z` | off | Also write the `Z_tau` columns. |
-| `--threads` | `1` | Number of threads. |
+| `--output-z` | off | Adds the `Z_tau` columns derived from the quantile-specific $p$-values. |
+| `--threads` | `1` | Number of threads. To avoid contention, use fewer threads than available CPU cores. |
 
-SNP filters:
+SNP filters apply before association testing.
 
 | Flag | Default | What it does |
 | --- | --- | --- |

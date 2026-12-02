@@ -8,9 +8,9 @@ has_children: false
 
 # **Workflow 2: LOCO PGS + GRM + SPA<sub>SQR</sub>**
 
-In cohorts with strong relatedness, a LOCO PGS offset alone may leave the tests poorly calibrated. REGENIE's LOCO PGS is usually less predictive than LDAK-KVIK's, so relatedness can still inflate the type I error rate. With LDAK-KVIK's LOCO PGS, the adjustment can go too far and deflate the test statistics.
+In cohorts with strong relatedness, a LOCO PGS offset alone may leave the tests poorly calibrated. REGENIE’s LOCO PGS is usually less predictive than LDAK-KVIK’s, and the type I error rate can remain inflated. With LDAK-KVIK’s LOCO PGS, the adjustment can instead deflate the test statistics.
 
-In this workflow, we add a **sparse genetic relationship matrix (GRM)** to account for correlation between related participants. SPA<sub>SQR</sub> uses the GRM only when estimating the variance of the score statistic. This improves calibration under strong relatedness. For admixed cohorts, we do not recommend adding the GRM because population structure can confound estimates of relatedness.
+Adding a **sparse genetic relationship matrix (GRM)** can improve calibration. For admixed cohorts, we recommend omitting the GRM because population structure can confound estimates of relatedness.
 
 The example below builds a sparse GRM with PLINK 2 and adds it to [Workflow 1]({{ site.baseurl }}/docs/workflow-1.html).
 
@@ -69,7 +69,7 @@ EOF
     --out simu_geno
 ```
 
-PLINK 2 has supported sparse GRMs since late 2025. GCTA can compute the same matrix, though it takes longer. We use `--maf 0.01` to build the GRM from common variants. The option `--make-grm-sparse 0.05` retains relatedness coefficients above 0.05 and sets the rest to zero.
+PLINK 2 has supported sparse GRMs since late 2025. We use `--maf 0.01` to build the GRM from common variants. The option `--make-grm-sparse 0.05` retains relatedness coefficients above 0.05 and sets the rest to zero.
 
 PLINK 2 writes the matrix to `simu_geno.grm.sp` and the participant IDs to `simu_geno.grm.id`. Each row of `.grm.sp` contains two participant indices and their relatedness coefficient. The indices start at zero, so index $i$ refers to row $i+1$ in `.grm.id`.
 
@@ -96,7 +96,7 @@ $ head simu_geno.grm.sp
     --out spasqr_results
 ```
 
-Add `--sp-grm-plink2 simu_geno.grm.sp` to the command from Workflow 1. GRAB uses the shared file prefix to find `simu_geno.grm.id` and writes results in the same format as in Workflow 1.
+Add `--sp-grm-plink2 simu_geno.grm.sp` to the command from Workflow 1. GRAB uses the sparse GRM to adjust the variance of each score statistic.
 
 ## Other options
 
@@ -117,7 +117,7 @@ IID_3   IID_0   0.5012
 IID_4   IID_3   0.2503
 ```
 
-Use a tab-delimited file with the header `IID1 IID2 VALUE`. The IDs must match those in the `.fam` file, so a separate `.grm.id` file is unnecessary. Include the diagonal entries and list each related pair once. GRAB fills in the symmetric entries and treats unlisted pairs as zero.
+Use a tab-delimited file with the header `IID1 IID2 VALUE`. The IDs must match those in the `.fam` file, so a separate `.grm.id` file is unnecessary. Include the diagonal entries and list each related pair once. GRAB fills in the symmetric entries and treats any unlisted pair as zero.
 
 ```bash
 ./grab2 --method SPAsqr \
