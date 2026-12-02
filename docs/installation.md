@@ -8,11 +8,11 @@ has_children: false
 
 # **Installation**
 
-SPA<sub>SQR</sub> is available as the `SPAsqr` method in [**GRAB**](https://github.com/GeneticAnalysisinBiobanks/GRAB). You can build GRAB from source or download the executable for your platform.
+Install [GRAB](https://github.com/GeneticAnalysisinBiobanks/GRAB) to run SPA<sub>SQR</sub>. You can build it locally or download a binary.
 
 ## Option 1 — Build from source (recommended)
 
-To build GRAB, you need a compiler that supports C++17 and GNU `make`. The source includes all third-party libraries. Building on your own machine lets GRAB use the best SIMD instruction set your CPU supports (AVX2 or AVX-512 on x86, NEON on ARM).
+We recommend building locally so GRAB can use your CPU’s SIMD instructions (AVX2 or AVX-512 on x86, NEON on ARM). You need a C++17 compiler and GNU `make`. All third-party libraries are included.
 
 ```bash
 git clone --depth=1 https://github.com/GeneticAnalysisinBiobanks/GRAB.git
@@ -27,8 +27,8 @@ Download the archive for your platform from the [GRAB releases page](https://git
 
 ## External tools
 
-The tools you need depend on your workflow. Use LDAK-KVIK or REGENIE to train the LOCO PGS. Workflow 2 also uses PLINK 2 to build a sparse GRM.
+Choose one tool to train the LOCO scores. For Workflow 2, you also need a tool to build the sparse GRM.
 
-- [**LDAK-KVIK**](https://dougspeed.com/ldak-kvik/) — download the prebuilt binary from the LDAK site.
+- [**LDAK-KVIK**](https://dougspeed.com/ldak-kvik/) — LOCO scores. Download the prebuilt binary.
 - [**REGENIE**](https://rgcgithub.github.io/regenie/) — `conda install -c conda-forge -c bioconda regenie`.
-- [**PLINK 2**](https://www.cog-genomics.org/plink/2.0/) — download the prebuilt binary from the PLINK 2 site.
+- [**PLINK 2**](https://www.cog-genomics.org/plink/2.0/) — sparse GRM. Download the prebuilt binary.
