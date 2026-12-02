@@ -23,7 +23,7 @@ QR GWAS is also generally less sensitive to monotonic transformations of the tra
 - **Power.** SPA<sub>SQR</sub> leverages convolution smoothing which improves power compared with non-smooth quantile regression.
 - **Speed.** SPA<sub>SQR</sub> is a multithreaded C++ implementation with computational efficiency comparable to popular GWAS software such as REGENIE and LDAK-KVIK.
 
-![SPASQR association results for glucose in UK Biobank](docs/assets/images/glu_combined_leadb.png)
+![Regional association plots and quantile-specific effects for HbA1c and weight in the Mexico City Prospective Study](docs/assets/images/mcps_hba1c_weight.png)
 
 ## Pipeline
 
