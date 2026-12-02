@@ -100,9 +100,10 @@ Add `--sp-grm-plink2 simu_geno.grm.sp` to the command from Workflow 1. GRAB uses
 
 ## Other options
 
-### REGENIE instead of LDAK-KVIK
+### Use LOCO PGS from REGENIE as the offset
+{: #regenie-instead-of-ldak-kvik }
 
-If you train the LOCO PGS with REGENIE as described in Workflow 1, use `--pred-list simu_geno_regenie_pred.list` in step 5. This is the only change you need to make.
+To use LOCO PGS from REGENIE in place of LOCO PGS from LDAK-KVIK, train the LOCO PGS as described in [Workflow 1]({{ site.baseurl }}/docs/workflow-1.html#regenie-instead-of-ldak-kvik). In step 5, pass GRAB the REGENIE prediction list with `--pred-list simu_geno_regenie_pred.list` and use the sparse GRM from step 4.
 
 ### GRM from other tools: `--sp-grm-grab`
 

@@ -8,7 +8,7 @@ has_children: false
 
 # **Workflow 1: LOCO PGS + SPA<sub>SQR</sub>**
 
-SPA<sub>SQR</sub> uses **leave-one-chromosome-out (LOCO) polygenic scores (PGS)** as offsets to account for relatedness and improve power. For each chromosome, GRAB subtracts the score trained on all other chromosomes from the trait before fitting the null model. Scores from linear models work well as offsets in quantile regression. You can train them with [**LDAK-KVIK**](https://dougspeed.com/ldak-kvik/) or [**REGENIE**](https://rgcgithub.github.io/regenie/).
+SPA<sub>SQR</sub> uses **leave-one-chromosome-out (LOCO) polygenic scores (PGS)** as offsets to account for relatedness and improve power. For each chromosome, GRAB subtracts the LOCO PGS trained on all other chromosomes from the trait before fitting the null model. A LOCO PGS from a linear model works well as an offset in quantile regression. You can train it with [**LDAK-KVIK**](https://dougspeed.com/ldak-kvik/) or [**REGENIE**](https://rgcgithub.github.io/regenie/).
 
 ## Inputs
 
@@ -87,7 +87,7 @@ S00002  S00002  -1.28887908    0.636848104
     --max-threads 8
 ```
 
-LDAK-KVIK trains the LOCO PGS on the transformed traits and writes one file per trait. In this example, `ldak_step1.step1.pheno1.loco.prs` contains the scores for `Quantitative1`, and `ldak_step1.step1.pheno2.loco.prs` contains the scores for `Quantitative2`. Each row represents one participant. The columns `Chr1` through `Chr22` give that participant’s score with the corresponding chromosome left out.
+LDAK-KVIK trains the LOCO PGS on the transformed traits and writes one file per trait. In this example, `ldak_step1.step1.pheno1.loco.prs` contains the LOCO PGS for `Quantitative1`, and `ldak_step1.step1.pheno2.loco.prs` contains the LOCO PGS for `Quantitative2`. Each row represents one participant. The columns `Chr1` through `Chr22` give that participant’s LOCO PGS with the corresponding chromosome left out.
 
 ```
 $ head -3 ldak_step1.step1.pheno1.loco.prs
@@ -96,7 +96,7 @@ S00001  S00001  0.2954   0.3367   0.2901        0.3047
 S00002  S00002  -0.3886  -0.4240  -0.3571       -0.4109
 ```
 
-We use the same genotype file to train the LOCO PGS and test for association in this example. You can choose different sets of variants for the two steps. A common approach is to train the scores on a few hundred thousand genotyped SNPs and then test the full set of imputed variants.
+We use the same genotype file to train the LOCO PGS and test for association in this example. You can choose different sets of variants for the two steps. A common approach is to train the LOCO PGS on a few hundred thousand genotyped SNPs and then test the full set of imputed variants.
 
 ### 3. Build the prediction list
 
@@ -158,9 +158,10 @@ Z_Norm_tau0.1  Z_Norm_tau0.2  Z_Norm_tau0.3  Z_Norm_tau0.4  Z_Norm_tau0.5  Z_Nor
 
 ## Other options
 
-### REGENIE instead of LDAK-KVIK
+### Use LOCO PGS from REGENIE as the offset
+{: #regenie-instead-of-ldak-kvik }
 
-REGENIE writes both the LOCO PGS files and the prediction list, so the first command below replaces steps 2 and 3 of the LDAK-KVIK workflow.
+To use LOCO PGS from REGENIE in place of LOCO PGS from LDAK-KVIK, run REGENIE step 1 on the same phenotype and covariate files. REGENIE writes both the LOCO PGS files and the prediction list, so this command replaces steps 2 and 3 above. Pass the resulting prediction list to GRAB with `--pred-list simu_geno_regenie_pred.list`.
 
 ```bash
 # 2. Train the LOCO PGS with REGENIE (writes simu_geno_regenie_pred.list)
@@ -185,7 +186,7 @@ REGENIE writes both the LOCO PGS files and the prediction list, so the first com
 
 In REGENIE’s `.loco` files, chromosomes are rows and participants are columns. REGENIE joins `FID` and `IID` with an underscore. GRAB recognizes the format from the header.
 
-LDAK-KVIK reports scores on the scale of the training phenotype, so GRAB uses the phenotype as supplied. REGENIE trains its scores on standardized residuals after covariate adjustment. To match that scale, GRAB standardizes the phenotype and divides it by the residual standard deviation after covariate adjustment.
+LDAK-KVIK reports the LOCO PGS on the scale of the training phenotype, so GRAB uses the phenotype as supplied. REGENIE trains its LOCO PGS on standardized residuals after covariate adjustment. To match that scale, GRAB standardizes the phenotype and divides it by the residual standard deviation after covariate adjustment.
 
 ### Raw phenotypes (without RINT)
 
