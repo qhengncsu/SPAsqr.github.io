@@ -8,29 +8,30 @@ permalink: /
 
 # **SPA<sub>SQR</sub>**
 
-SPA<sub>SQR</sub> uses smoothed quantile regression to test genetic variants for association with quantitative traits in biobank-scale studies. It is fast and robust, and runs as the `SPAsqr` method in [**GRAB**](https://github.com/GeneticAnalysisinBiobanks/GRAB), a single C++ executable for Linux, macOS, and Windows.
+SPA<sub>SQR</sub> applies smoothed quantile regression to test genetic variants for association with quantitative traits in biobank-scale studies. It is offered as the `SPAsqr` method as part of our GWAS software [**GRAB**](https://github.com/GeneticAnalysisinBiobanks/GRAB), a single C++ executable for Linux, macOS, and Windows.
 
 ## What is quantile regression GWAS?
 
-A linear GWAS estimates the average effect of each variant on a trait. Quantile regression (QR) estimates its effect at different points in the trait distribution. For example, a variant may have a stronger effect at the upper quantiles than near the median. Looking across quantiles can reveal heterogeneous or subgroup-specific effects that are hard to detect from the mean alone. QR GWAS results are also generally less sensitive than linear GWAS results to monotonic transformations of the trait, such as rank-based inverse normal transformation.
+GWAS based on linear regression associates genetic variants with the average/mean of quantitative traits. GWAS based on quantile regression (QR) associates genetic variants with various quantiles of the phenotype distribution. For example, a variant may have a stronger effect at the upper quantiles than near the median. Looking across quantiles can reveal heterogeneous or subgroup-specific genetic effects that linear regression is underpowered to detect. 
+QR GWAS is also generally less sensitive to monotonic transformations of the trait than linear GWAS, such as rank-based inverse normal transformation.
 
 ## Why SPA<sub>SQR</sub>?
 
-- **Association across quantiles.** SPA<sub>SQR</sub> tests for association at several quantiles and combines their $p$-values into one $p$-value per variant using the Cauchy combination test.
-- **Rare variants.** A saddlepoint approximation keeps association $p$-values calibrated for rare variants.
-- **Relatedness.** Leave-one-chromosome-out (LOCO) polygenic scores (PGS) serve as an offset. An optional sparse genetic relationship matrix (GRM) provides further variance calibration.
-- **Power.** Convolution smoothing reduces variance and improves power compared with unsmoothed quantile regression.
-- **Speed.** The multithreaded C++ implementation is comparable in efficiency to REGENIE and LDAK-KVIK.
+- **Association across quantiles.** SPA<sub>SQR</sub> tests for association at several quantiles and combines their $p$-values into one $p$-value per variant using the Cauchy combination test. 
+- **Rare variants.** SPA<sub>SQR</sub> implements saddlepoint approximation to provide calibrated $p$-values for rare variants.
+- **Relatedness.** SPA<sub>SQR</sub> uses leave-one-chromosome-out (LOCO) polygenic scores (PGS) as an offset to control for relatedness. An optional sparse genetic relationship matrix (GRM) provides further variance calibration.
+- **Power.** SPA<sub>SQR</sub> leverages convolution smoothing which improves power compared with non-smooth quantile regression.
+- **Speed.** SPA<sub>SQR</sub> is a multithreaded C++ implementation with computational efficiency comparable to popular GWAS software such as REGENIE and LDAK-KVIK.
 
 ![SPASQR association results for glucose in UK Biobank](docs/assets/images/glu_combined_leadb.png)
 
 ## Pipeline
 
-1. **Workflow 1 — LOCO PGS + SPA<sub>SQR</sub>.** For cohorts with little relatedness, we recommend training the LOCO PGS with [LDAK-KVIK](https://dougspeed.com/ldak-kvik/) or [REGENIE](https://rgcgithub.github.io/regenie/), then passing the prediction list to `grab --method SPAsqr` with `--pred-list`.
+1. **Workflow 1 — LOCO PGS + SPA<sub>SQR</sub>.** For cohorts with mild relatedness, we first train the LOCO PGS with [LDAK-KVIK](https://dougspeed.com/ldak-kvik/) or [REGENIE](https://rgcgithub.github.io/regenie/). Then, we use the LOCO PGS as an offset in fitting null QR models. Finally, we use the residuals from the null QR models to perform GWAS in a score test framework.
 
-2. **Workflow 2 — LOCO PGS + GRM + SPA<sub>SQR</sub>.** For cohorts with strong relatedness, we recommend adding a sparse GRM to account for relatedness when estimating the variance of the score statistic. Build the matrix with [PLINK 2](https://www.cog-genomics.org/plink/2.0/) and pass it to GRAB with `--sp-grm-plink2`. For admixed cohorts, we recommend using the LOCO PGS alone because the GRM is confounded with population structure.
+2. **Workflow 2 — LOCO PGS + GRM + SPA<sub>SQR</sub>.** For cohorts with strong relatedness, in addition to the steps of Workflow 1, we may incorporate a sparse genetic relationship matrix (GRM) to further calibrate the variance of the score statistic. To achieve this, we may compute a sparse GRM with [PLINK 2](https://www.cog-genomics.org/plink/2.0/) and supply the file to GRAB with the option `--sp-grm-plink2`. For admixed cohorts, we recommend against supplying a GRM because the GRM will be confounded with population structure.
 
-3. **Effect-size estimation (optional).** For selected variants, run GRAB with `--spasqr-mode wald` to estimate the effect and its standard error at each quantile and to test whether the effect varies across quantiles.
+3. **Effect-size estimation (optional).** To estimate the effect size of selected variants, run GRAB with `--spasqr-mode wald`. The Wald mode also provides standard errors and tests whether the effect size is different across quantiles.
 
 ## Where to go next
 
@@ -40,9 +41,9 @@ A linear GWAS estimates the average effect of each variant on a trait. Quantile 
 - [Effect-size estimation]({{ site.baseurl }}/docs/effect-size-estimation.html) 
 - [FAQ]({{ site.baseurl }}/docs/faq.html)
 
-## Getting help
+## Turning the tutorial into an AI agent
 {: #ai-agents-and-llms-can-help-you }
 
-You can give this tutorial to an AI agent as a step-by-step guide to running SPA<sub>SQR</sub>. In our tests, we gave Claude Code and Codex just the tutorial URL. Both installed GRAB and ran every example successfully.
+This tutorial may be supplied to an AI agent as a step-by-step guide (or "context"), to running SPA<sub>SQR</sub>. For instance, one may give Claude Code/Codex the tutorial URL, and they will leverage the information in this tutorial to install the software and nail every detail in running an SPA<sub>SQR</sub> analysis. This is a simple way to minimize friction when using SPA<sub>SQR</sub> for your own research.
 
-We welcome bug reports and suggestions at heng.qiang6@gmail.com.
+Despite AI agents being all mighty and powerful, we welcome bug reports and suggestions at heng.qiang6@gmail.com to further improve the quality of our software.
