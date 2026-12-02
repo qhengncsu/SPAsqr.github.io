@@ -1,9 +1,9 @@
 # Documentation for SPA<sub>SQR</sub>
 
-SPA<sub>SQR</sub> is a [GRAB](https://github.com/GeneticAnalysisinBiobanks/GRAB) method for GWAS of quantitative traits. It tests variants at several quantiles, uses a saddlepoint approximation to calibrate rare-variant tests, and combines the quantile-specific $p$-values into one result per variant.
+SPA<sub>SQR</sub> is a method for genome-wide association studies of quantitative traits. It uses smoothed quantile regression to test for association at several quantiles and combines the results into a single test for each variant. A saddlepoint approximation in the tails keeps rare-variant tests well calibrated even when the trait distribution is skewed or heavy-tailed.
 
-The [tutorial](https://qhengncsu.github.io/SPAsqr.github.io/) includes installation instructions, example data, commands, and output formats.
+SPA<sub>SQR</sub> is available in the [GRAB](https://github.com/GeneticAnalysisinBiobanks/GRAB) command-line program. The [documentation](https://qhengncsu.github.io/SPAsqr.github.io/) covers installation, commands, file formats, and frequently asked questions.
 
-1. **Train LOCO scores** with LDAK-KVIK or REGENIE. For cohorts with strong relatedness, you can add a sparse GRM from PLINK 2 (`--make-grm-sparse`) or GCTA.
-2. **Test variants** with `grab2 --method SPAsqr`. GRAB fits a null model per chromosome with the LOCO score as an offset. The smoothing bandwidth is `IQR(Y - PGS) / k`, with `k = 3` by default (`--spasqr-h-scale`). Each trait has its own output file with quantile-specific results (`LOG10P_tau`, `Z_Norm_tau`) and a combined test (`LOG10P_CCT`).
-3. **Estimate effect sizes** for selected variants with `--spasqr-mode wald`. Wald mode also tests whether the effects differ across quantiles.
+1. **Prepare the LOCO PGS.** Both workflows use leave-one-chromosome-out (LOCO) polygenic scores (PGS) from LDAK-KVIK or REGENIE. Workflow 1 uses the LOCO PGS alone. Workflow 2 also uses a sparse genetic relationship matrix (GRM) to calibrate the variance of the score statistic. To build the GRM, we recommend PLINK 2 with `--make-grm-sparse`, available since late 2025. GCTA is another option.
+2. **Test for association.** Run `grab --method SPAsqr` with your phenotype and covariate data. For each chromosome, GRAB subtracts the LOCO PGS from the phenotype and fits the null smoothed quantile regression model with bandwidth `h = IQR(Y - PGS) / k`. The default is `k = 3`, which you can change with `--spasqr-h-scale`. Each trait has its own output file with quantile-specific −log₁₀ p-values (`LOG10P_tau`), Z-scores (`Z_Norm_tau`), and the Cauchy-combined result (`LOG10P_CCT`).
+3. **Estimate effects at selected variants (optional).** Use `--spasqr-mode wald` to estimate effects at each quantile and test whether they differ across quantiles.
