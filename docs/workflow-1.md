@@ -87,7 +87,7 @@ S00002  S00002  -1.28887908    0.636848104
     --max-threads 8
 ```
 
-LDAK-KVIK trains the LOCO PGS on the transformed traits and writes one file per trait. In this example, `ldak_step1.step1.pheno1.loco.prs` contains the LOCO PGS for `Quantitative1`, and `ldak_step1.step1.pheno2.loco.prs` contains the LOCO PGS for `Quantitative2`. Each row represents one participant. The columns `Chr1` through `Chr22` give that participant’s LOCO PGS with the corresponding chromosome left out.
+In step 1, we transformed the traits and saved them in `simu_geno_int.txt`. Here we pass that file to LDAK-KVIK to train the LOCO PGS. LDAK-KVIK writes one file per trait. In this example, `ldak_step1.step1.pheno1.loco.prs` contains the LOCO PGS for `Quantitative1`, and `ldak_step1.step1.pheno2.loco.prs` contains the LOCO PGS for `Quantitative2`. Each row represents one participant. The columns `Chr1` through `Chr22` give that participant’s LOCO PGS with the corresponding chromosome left out.
 
 ```
 $ head -3 ldak_step1.step1.pheno1.loco.prs
@@ -122,7 +122,7 @@ The **prediction list** tells GRAB where to find each trait’s LOCO PGS file. I
     --out spasqr_results
 ```
 
-Pass GRAB the same phenotype file you used to train the LOCO PGS (see the [transformation table](#loco-pgs-scale)). GRAB fits the null models, tests the variants, and writes one file of summary statistics per trait. Here, the two files are `spasqr_results.Quantitative1.SPAsqr` and `spasqr_results.Quantitative2.SPAsqr`.
+Pass GRAB the same phenotype file you used to train the LOCO PGS (see the [transformation table](#loco-pgs-scale)). GRAB fits the null models and tests the variants. With `--out spasqr_results`, it writes the summary statistics for each trait to `spasqr_results.<trait>.SPAsqr`.
 
 ## Output format
 
@@ -219,7 +219,7 @@ The table below summarizes how to choose the phenotype file and transformation o
 
 Required:
 
-| Flag | What it does |
+| Flag | Description |
 | --- | --- |
 | `--method SPAsqr` | Selects SPA<sub>SQR</sub>. |
 | `--bfile` | PLINK 1 prefix. `--pfile` (PLINK 2), `--vcf`, and `--bgen` are also accepted; exactly one is needed. |
@@ -228,7 +228,7 @@ Required:
 
 Optional:
 
-| Flag | Default | What it does |
+| Flag | Default | Description |
 | --- | --- | --- |
 | `--pred-list` | — | Path to the LOCO PGS prediction list. Omit this option to run GRAB without an offset. |
 | `--pheno-transform` | depends on the LOCO PGS | Transformation GRAB applies to the trait: `int`, `standardize`, or `raw` (none). Defaults to `raw` with an LDAK-KVIK LOCO PGS and to `int` without `--pred-list`; always `standardize` with a REGENIE LOCO PGS. See also the [transformation table](#loco-pgs-scale). |
@@ -242,7 +242,7 @@ Optional:
 
 SNP filters apply before association testing.
 
-| Flag | Default | What it does |
+| Flag | Default | Description |
 | --- | --- | --- |
 | `--maf` | `1e-5` | Minimum minor allele frequency. |
 | `--mac` | `10` | Minimum minor allele count. |

@@ -80,7 +80,7 @@ The heterogeneity test assumes that the effect estimates are approximately norma
 
 ## Other options
 
-| Flag | Default | What it does |
+| Flag | Default | Description |
 | --- | --- | --- |
 | `--spasqr-taus` | `0.1,0.3,0.5,0.7,0.9` | Quantile levels, comma-separated (max 20). |
 | `--spasqr-h-scale` | `5` | Bandwidth divisor, `h = IQR / k`. Wald mode defaults to a narrower bandwidth than score mode (`5` vs `3`) to reduce smoothing bias. |

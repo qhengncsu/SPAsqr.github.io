@@ -10,7 +10,7 @@ has_children: false
 
 In cohorts with strong relatedness, a LOCO PGS offset alone may leave the tests poorly calibrated. REGENIE’s LOCO PGS is usually less predictive than LDAK-KVIK’s, and the type I error rate can remain inflated. With LDAK-KVIK’s LOCO PGS, the adjustment can instead deflate the test statistics.
 
-Adding a **sparse genetic relationship matrix (GRM)** can improve calibration. For admixed cohorts, we recommend omitting the GRM because population structure can confound estimates of relatedness.
+To account for the correlation between relatives, we include a **sparse genetic relationship matrix (GRM)** when estimating the variance of the score statistic under the null hypothesis. The matrix records how closely each pair is related. GRAB uses these pairwise coefficients to adjust the variance estimate, which helps correct both inflation and deflation of the association test. For admixed cohorts, we recommend omitting the GRM because population structure can confound estimates of relatedness.
 
 The example below builds a sparse GRM with PLINK 2 and adds it to [Workflow 1]({{ site.baseurl }}/docs/workflow-1.html).
 
@@ -118,7 +118,7 @@ IID_3   IID_0   0.5012
 IID_4   IID_3   0.2503
 ```
 
-Use a tab-delimited file with the header `IID1 IID2 VALUE`. The IDs must match those in the `.fam` file, so a separate `.grm.id` file is unnecessary. Include the diagonal entries and list each related pair once. GRAB fills in the symmetric entries and treats any unlisted pair as zero.
+Use a tab-delimited file with the header `IID1 IID2 VALUE`. The IDs must match those in the `.fam` file, so a separate `.grm.id` file is unnecessary. Include the diagonal entries and list each related pair only once. GRAB fills in the symmetric entries and treats any unlisted pair as zero.
 
 ```bash
 ./grab2 --method SPAsqr \
