@@ -30,12 +30,14 @@ We analyze two traits, `Quantitative1` and `Quantitative2`, adjusting for `MALE`
 
 ## Complete pipeline
 
+To reproduce the example output, run steps 1, 3 and 4 in the example data directory using the two supplied `ldak_step1.step1.pheno*.loco.prs` files. Step 2 retrains the scores and overwrites those files if run in the same directory. To compare a new fit with the example, train in a separate working directory.
+
 ```bash
 # 1. Rank-based inverse-normal-transform the traits
 ./grab2 --int-pheno --pheno simu_geno.pheno --pheno-name Quantitative1,Quantitative2 --out simu_geno_int
 
 # 2. Train the LOCO PGS with LDAK-KVIK
-./ldak6.2.linux \
+./ldak7.01.linux \
     --kvik-step1 ldak_step1 \
     --bfile simu_geno \
     --pheno simu_geno_int.txt --mpheno ALL \
@@ -79,13 +81,15 @@ S00002  S00002  -1.28887908    0.636848104
 ### 2. Train the LOCO PGS
 
 ```bash
-./ldak6.2.linux \
+./ldak7.01.linux \
     --kvik-step1 ldak_step1 \
     --bfile simu_geno \
     --pheno simu_geno_int.txt --mpheno ALL \
     --covar simu_geno.pheno   --covar-names MALE,PC1,PC2,PC3,PC4 \
     --max-threads 8
 ```
+
+To repeat your own fit, add `--random-seed 12345` to the LDAK command. On these example data, LDAK 6.2 and 7.01 produced byte-identical LOCO PGS files for both traits at the same seed, tested with `12345` and `67890`. Changing the seed changed the scores and downstream association statistics. Use the supplied scores to reproduce the table below.
 
 In step 1, we transformed the traits and saved them in `simu_geno_int.txt`. Here we pass that file to LDAK-KVIK to train the LOCO PGS. LDAK-KVIK writes one file per trait. In this example, `ldak_step1.step1.pheno1.loco.prs` contains the LOCO PGS for `Quantitative1`, and `ldak_step1.step1.pheno2.loco.prs` contains the LOCO PGS for `Quantitative2`. Each row represents one participant. The columns `Chr1` through `Chr22` give that participant’s LOCO PGS with the corresponding chromosome left out.
 
@@ -128,18 +132,18 @@ Pass GRAB the same phenotype file you used to train the LOCO PGS (see the [trans
 
 Each row gives the association results for one variant. With nine quantiles, the default output has 28 columns. The first 10 give variant details, quality control metrics, and the combined $p$-value. The next nine give the quantile-specific $p$-values (`LOG10P_tau`), and the last nine give the corresponding Z scores from the normal approximation (`Z_Norm_tau`).
 
-GRAB reports all $p$-values as $-\log_{10}p$, so a larger value indicates stronger evidence of association. The genome-wide threshold $p < 5\times10^{-8}$ corresponds to `LOG10P > 7.30`. To recover the $p$-value, use `10^(-LOG10P)`. The example below shows the rows for `SNP_1428` and `SNP_2170` in `spasqr_results.Quantitative1.SPAsqr`.
+GRAB reports all $p$-values as $-\log_{10}p$, so a larger value indicates stronger evidence of association. The genome-wide threshold $p < 5\times10^{-8}$ corresponds to `LOG10P > 7.30`. To recover the $p$-value, use `10^(-LOG10P)`. Using the supplied LOCO PGS and GRAB v2.0.0a9, the example below shows the rows for `SNP_1428` and `SNP_2170` in `spasqr_results.Quantitative1.SPAsqr`. The example rounds `LOG10P` columns to three decimal places and Z scores to two, with an explicit sign for positive Z scores. GRAB writes up to six significant digits and omits the leading plus sign.
 
 ```
 CHROM  POS     ID        REF  ALT  MISS_RATE  ALT_FREQ  MAC   LOG10P_HWE  LOG10P_CCT
 7      62000   SNP_1428  A    G    0          0.4624    4624  0.904       7.178
-10     122000  SNP_2170  A    G    0          0.267     2670  0.714       5.639
+10     122000  SNP_2170  A    G    0          0.267     2670  0.714       5.640
 ```
 
 ```
 LOG10P_tau0.1  LOG10P_tau0.2  LOG10P_tau0.3  LOG10P_tau0.4  LOG10P_tau0.5  LOG10P_tau0.6  LOG10P_tau0.7  LOG10P_tau0.8  LOG10P_tau0.9
-5.682          7.823          7.706          7.060          6.497          6.105          5.847          5.741          5.827
-6.374          6.140          5.180          4.184          3.491          3.200          3.258          3.480          3.434
+5.682          7.823          7.705          7.058          6.497          6.103          5.846          5.741          5.827
+6.374          6.140          5.181          4.184          3.491          3.200          3.258          3.480          3.434
 ```
 
 ```

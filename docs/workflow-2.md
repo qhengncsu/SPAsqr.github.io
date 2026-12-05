@@ -12,7 +12,7 @@ In cohorts with strong relatedness, a LOCO PGS offset alone may leave the tests 
 
 To account for the correlation between relatives, we include a **sparse genetic relationship matrix (GRM)** when estimating the variance of the score statistic under the null hypothesis. The matrix records how closely each pair is related. GRAB uses these pairwise coefficients to adjust the variance estimate, which helps correct both inflation and deflation of the association test. For admixed cohorts, we recommend omitting the GRM because population structure can confound estimates of relatedness.
 
-The example below builds a sparse GRM with PLINK 2 and adds it to [Workflow 1]({{ site.baseurl }}/docs/workflow-1.html).
+The example below builds a sparse GRM with PLINK 2 v2.0.0-b.1.5 (see [minimum version and installation instructions]({{ site.baseurl }}/docs/installation.html#external-tools)) and adds it to [Workflow 1]({{ site.baseurl }}/docs/workflow-1.html).
 
 ## Complete pipeline
 
@@ -23,7 +23,7 @@ Follow steps 1–3 of Workflow 1 to prepare the LOCO PGS. In steps 4 and 5, buil
 ./grab2 --int-pheno --pheno simu_geno.pheno --pheno-name Quantitative1,Quantitative2 --out simu_geno_int
 
 # 2. Train the LOCO PGS with LDAK-KVIK
-./ldak6.2.linux \
+./ldak7.01.linux \
     --kvik-step1 ldak_step1 \
     --bfile simu_geno \
     --pheno simu_geno_int.txt --mpheno ALL \
@@ -69,18 +69,20 @@ EOF
     --out simu_geno
 ```
 
-PLINK 2 has supported sparse GRMs since late 2025. We use `--maf 0.01` to build the GRM from common variants. The option `--make-grm-sparse 0.05` retains relatedness coefficients above 0.05 and sets the rest to zero.
+We use `--maf 0.01` to build the GRM from common variants. The option `--make-grm-sparse 0.05` retains relatedness coefficients greater than or equal to 0.05 and sets the rest to zero.
 
 PLINK 2 writes the matrix to `simu_geno.grm.sp` and the participant IDs to `simu_geno.grm.id`. Each row of `.grm.sp` contains two participant indices and their relatedness coefficient. The indices start at zero, so index $i$ refers to row $i+1$ in `.grm.id`.
 
 ```
-$ head simu_geno.grm.sp
+# Illustrative .grm.sp rows
 0   0   1.0024
 1   1   0.9981
 2   2   1.0107
-3   0   0.5012      # half-sibling of subject 0
-4   3   0.2503      # first cousin of subject 3
+3   0   0.5012      # consistent with full siblings or a parent and child
+4   3   0.2503      # consistent with half siblings
 ```
+
+These are estimated genetic relationship coefficients. The expected values are 0.5 for a parent and child or full siblings, 0.25 for half siblings, and 0.125 for first cousins. Several pedigree relationships can have the same expected value.
 
 ### 5. Run SPA<sub>SQR</sub> with the GRM
 
@@ -110,7 +112,7 @@ To use LOCO PGS from REGENIE in place of LOCO PGS from LDAK-KVIK, train the LOCO
 If you used another tool to build the GRM, you can supply a single text file with participant IDs using `--sp-grm-grab` in place of `--sp-grm-plink2`.
 
 ```
-$ head simu_geno.grm.grab
+# Illustrative GRAB-format rows
 IID1    IID2     VALUE
 IID_0   IID_0   1.0024
 IID_1   IID_1   0.9981
