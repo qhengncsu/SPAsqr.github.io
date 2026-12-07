@@ -24,7 +24,7 @@ Several mechanisms could lead to effect size heterogeneity across quantiles.
 
 Which mechanisms explain the heterogeneity pattern at a given locus remains an open question. However, heterogeneous signals appear common across quantitative traits, and associations detected by QR GWAS can replicate across populations at rates comparable to those observed for linear GWAS.
 
-SPA<sub>SQR</sub> is designed for QR GWAS and can detect many associations that linear GWAS misses. At loci detected by both methods, SPA<sub>SQR</sub> can also provide stronger evidence of association. Its quantile-specific Z scores show how the direction and strength of association vary across the trait distribution. SPA<sub>SQR</sub> also offers a Wald test that assesses whether the effect sizes differ across quantiles.
+SPA<sub>SQR</sub> is designed for QR GWAS and can detect many associations that linear GWAS misses. At loci detected by both methods, SPA<sub>SQR</sub> may also provide stronger evidence of association. Its quantile-specific Z scores show how the direction and strength of association vary across the trait distribution. SPA<sub>SQR</sub> also offers a Wald test that assesses whether the effect sizes differ across quantiles.
 
 ## Why SPA<sub>SQR</sub>?
 
