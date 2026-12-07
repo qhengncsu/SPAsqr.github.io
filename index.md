@@ -8,7 +8,7 @@ permalink: /
 
 # **SPA<sub>SQR</sub>**
 
-SPA<sub>SQR</sub> applies smoothed quantile regression to test genetic variants for association with quantitative traits in biobank-scale studies. It is offered as the `SPAsqr` method as part of our GWAS software [**GRAB**](https://github.com/GeneticAnalysisinBiobanks/GRAB), a single C++ executable for Linux, macOS, and Windows.
+SPA<sub>SQR</sub> applies smoothed quantile regression to test genetic variants for association with quantitative traits in biobank-scale studies. It is offered as the `SPAsqr` method as part of our GWAS software [**GRAB**](https://github.com/GeneticAnalysisinBiobanks/GRAB), a single C++ executable for Linux, macOS, and Windows. GRAB supports several genotype formats, including PLINK 1 (BED), PLINK 2 (PGEN), BGEN, VCF, and BCF2.
 
 ## What is quantile regression GWAS?
 
