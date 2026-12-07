@@ -10,7 +10,7 @@ has_children: false
 
 Workflows 1 and 2 use **score mode** to scan the genome and report a $p$-value for each variant. To estimate effect sizes for selected variants, use **Wald mode** (`--spasqr-mode wald`).
 
-For each variant and quantile, Wald mode fits a smoothed quantile regression model that includes the variant as a covariate. It reports the effect estimate $\hat\gamma(\tau)$, its standard error, and a Wald $p$-value. It also tests whether the effect is the same across quantiles.
+For each variant and quantile, Wald mode fits a smoothed quantile regression model that includes the variant as a covariate. It reports the effect size estimate $\hat\gamma(\tau)$, its standard error, and a Wald $p$-value. It also tests whether the effect is the same across quantiles.
 
 Fitting a separate model for each variant at each quantile makes a genome-wide Wald analysis impractical. Use Wald mode for a short list of variants, such as genome-wide significant hits from score mode or other variants of interest.
 
@@ -55,7 +55,7 @@ Most options are the same as in Workflow 1. Use `--spasqr-mode wald` to estimate
 
 ## Output format
 
-GRAB writes one file per trait. In this example, the files are `spasqr_effect.Quantitative1.SPAsqr` and `spasqr_effect.Quantitative2.SPAsqr`. With nine quantiles, each file has 41 columns by default. The first 10 give variant details, quality control metrics, and the combined $p$-value. Three sets of nine columns give the Wald $p$-values, effect estimates, and standard errors, in that order. The last four columns report the heterogeneity test results.
+GRAB writes one file per trait. In this example, the files are `spasqr_effect.Quantitative1.SPAsqr` and `spasqr_effect.Quantitative2.SPAsqr`. With nine quantiles, each file has 41 columns by default. The first 10 give variant details, quality control metrics, and the combined $p$-value. Three sets of nine columns give the Wald $p$-values, effect size estimates, and standard errors, in that order. The last four columns report the heterogeneity test results.
 
 ```
 CHROM  POS  ID  REF  ALT  MISS_RATE  ALT_FREQ  MAC  LOG10P_HWE  LOG10P_CCT
@@ -72,11 +72,11 @@ As in score mode, `--output-z` adds the optional `Z_tau` block, for 50 columns i
 | `BETA_tau<τ>` | Estimated effect at quantile $\tau$. In this example, the input trait is on the RINT scale, so the estimate is also on that scale. |
 | `SE_tau<τ>` | Standard error of `BETA_tau<τ>`. |
 | `LOG10P_tau<τ>` | Two-sided Wald $p$-value at quantile $\tau$, reported as $-\log_{10}p$. `LOG10P_CCT` combines them across quantiles. |
-| `BETA_HOM`, `SE_HOM` | Common effect estimate and its standard error under the hypothesis that the effect size is the same at all quantiles. |
+| `BETA_HOM`, `SE_HOM` | Common effect size estimate and its standard error under the hypothesis that the effect size is the same at all quantiles. |
 | `HET_Q`, `LOG10P_HET` | Wald statistic for that hypothesis and its $p$-value, reported as $-\log_{10}p$. With $K$ quantiles, `HET_Q` follows a $\chi^2$ distribution with $K-1$ degrees of freedom when the effect is the same at all quantiles. |
 | `Z_tau<τ>` | Written with `--output-z`. Wald $Z$-score. |
 
-The heterogeneity test assumes that the effect estimates are approximately normally distributed. For rare variants, this approximation can give poorly calibrated $p$-values. GRAB runs the test only for variants with a minor allele frequency at or above `--spasqr-het-min-maf` (default 0.01). Below that threshold, GRAB reports `NA` for `BETA_HOM`, `SE_HOM`, `HET_Q`, and `LOG10P_HET`. It still reports the effect estimate at each quantile.
+The heterogeneity test assumes that the effect size estimates are approximately normally distributed. For rare variants, this approximation can give poorly calibrated $p$-values. GRAB runs the test only for variants with a minor allele frequency at or above `--spasqr-het-min-maf` (default 0.01). Below that threshold, GRAB reports `NA` for `BETA_HOM`, `SE_HOM`, `HET_Q`, and `LOG10P_HET`. It still reports the effect size estimate at each quantile.
 
 ## Other options
 
