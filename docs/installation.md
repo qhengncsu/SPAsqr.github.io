@@ -29,6 +29,6 @@ Download the archive for your platform from the [GRAB releases page](https://git
 
 The tools you need depend on your workflow. We typically need LDAK-KVIK or REGENIE to train the LOCO PGS. Workflow 2 also uses PLINK 2 to build a sparse GRM.
 
-- [**LDAK-KVIK**](https://github.com/dougspeed/LDAK) — **6.2 or later** (Linux).
+- [**LDAK-KVIK**](https://dougspeed.com/ldak-kvik/) — **6.2 or later** (Linux).
 - [**REGENIE**](https://rgcgithub.github.io/regenie/) — `conda install -c conda-forge -c bioconda regenie`.
 - [**PLINK 2**](https://www.cog-genomics.org/plink/2.0/) — **[v2.0.0-a.7.0](https://github.com/chrchang/plink-ng/releases/tag/v2.0.0-a.7.0) or later**.
