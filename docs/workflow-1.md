@@ -128,7 +128,7 @@ Pass GRAB the same phenotype file you used to train the LOCO PGS (see the [trans
 
 Each row gives the association results for one variant. With nine quantiles, the default output has 28 columns. The first 10 give variant details, quality control metrics, and the combined $p$-value. The next nine give the quantile-specific $p$-values (`LOG10P_tau`), and the last nine give the corresponding Z scores from the normal approximation (`Z_Norm_tau`).
 
-GRAB reports all $p$-values as $-\log_{10}p$, so a larger value indicates stronger evidence of association. The genome-wide threshold $p < 5\times10^{-8}$ corresponds to `LOG10P > 7.30`. To recover the $p$-value, use `10^(-LOG10P)`. Using the supplied LOCO PGS and GRAB v2.0.0a9, the example below shows the rows for `SNP_1428` and `SNP_2170` in `spasqr_results.Quantitative1.SPAsqr`. The example rounds `LOG10P` columns to three decimal places and Z scores to two, with an explicit sign for positive Z scores. GRAB writes up to six significant digits and omits the leading plus sign.
+GRAB reports all $p$-values as $-\log_{10}p$, so a larger value indicates stronger evidence of association. The genome-wide threshold $p < 5\times10^{-8}$ corresponds to `LOG10P > 7.30`. To recover the $p$-value, use `10^(-LOG10P)`. The example below shows rounded results for `SNP_1428` and `SNP_2170` from `spasqr_results.Quantitative1.SPAsqr`.
 
 ```
 CHROM  POS     ID        REF  ALT  MISS_RATE  ALT_FREQ  MAC   LOG10P_HWE  LOG10P_CCT
