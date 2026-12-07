@@ -1,5 +1,6 @@
-// Justify paragraph text in the main content area so both edges align.
-.main-content p {
+// Justify paragraphs and list items in the main content.
+.main-content p,
+.main-content li {
   text-align: justify;
 }
 
