@@ -17,7 +17,7 @@ QR GWAS is also generally less sensitive to monotonic transformations of the tra
 
 Looking across quantiles can reveal effects that vary in magnitude or direction. For example, a variant may have a stronger effect at the upper quantiles than near the median. QR GWAS can be more powerful than linear GWAS for such heterogeneous signals.
 
-Several mechanisms could give rise to this pattern:
+Several mechanisms could lead to effect size heterogeneity across quantiles.
 
 - **Gene–environment interactions.** The effect of a variant may depend on an exposure, such as diet.
 - **Gene–gene interactions (epistasis).** The effect of a variant may depend on the genotype at another locus.
