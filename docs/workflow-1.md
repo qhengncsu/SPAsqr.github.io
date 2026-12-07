@@ -30,8 +30,6 @@ We analyze two traits, `Quantitative1` and `Quantitative2`, adjusting for `MALE`
 
 ## Complete pipeline
 
-To reproduce the example output, run steps 1, 3 and 4 in the example data directory using the two supplied `ldak_step1.step1.pheno*.loco.prs` files. Step 2 retrains the scores and overwrites those files if run in the same directory. To compare a new fit with the example, train in a separate working directory.
-
 ```bash
 # 1. Rank-based inverse-normal-transform the traits
 ./grab2 --int-pheno --pheno simu_geno.pheno --pheno-name Quantitative1,Quantitative2 --out simu_geno_int
@@ -88,8 +86,6 @@ S00002  S00002  -1.28887908    0.636848104
     --covar simu_geno.pheno   --covar-names MALE,PC1,PC2,PC3,PC4 \
     --max-threads 8
 ```
-
-To repeat your own fit, add `--random-seed 12345` to the LDAK command. On these example data, LDAK 6.2 and 7.01 produced byte-identical LOCO PGS files for both traits at the same seed, tested with `12345` and `67890`. Changing the seed changed the scores and downstream association statistics. Use the supplied scores to reproduce the table below.
 
 In step 1, we transformed the traits and saved them in `simu_geno_int.txt`. Here we pass that file to LDAK-KVIK to train the LOCO PGS. LDAK-KVIK writes one file per trait. In this example, `ldak_step1.step1.pheno1.loco.prs` contains the LOCO PGS for `Quantitative1`, and `ldak_step1.step1.pheno2.loco.prs` contains the LOCO PGS for `Quantitative2`. Each row represents one participant. The columns `Chr1` through `Chr22` give that participant’s LOCO PGS with the corresponding chromosome left out.
 
