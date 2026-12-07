@@ -19,11 +19,11 @@ Looking across quantiles can reveal effects that vary in magnitude or direction.
 
 Several mechanisms could lead to effect size heterogeneity across quantiles.
 
-- **Gene–environment interactions.** The effect of a variant may depend on an exposure, such as diet.
-- **Gene–gene interactions (epistasis).** The effect of a variant may depend on the genotype at another locus.
+- **Gene–environment interactions.** The effect of a variant may vary with sex, age, socioeconomic conditions, or lifestyle factors.
+- **Gene–gene interactions (epistasis).** A variant may interact with another locus or with an individual’s broader polygenic background.
 - **Nonlinear biological effects.** A variant with a multiplicative effect may change a trait by the same percentage across its range, producing a larger absolute change at higher trait values.
 
-Which mechanisms explain the pattern at a given locus remains an open question. Heterogeneous signals appear common across quantitative traits, and associations detected by QR GWAS can replicate across populations.
+Which mechanisms explain the pattern at a given locus remains an open question. However, heterogeneous signals appear common across quantitative traits, and associations detected by QR GWAS can replicate across populations.
 
 SPA<sub>SQR</sub> was designed for QR GWAS and can detect many associations that linear GWAS misses.
 
