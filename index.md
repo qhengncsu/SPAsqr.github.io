@@ -12,7 +12,7 @@ SPA<sub>SQR</sub> applies smoothed quantile regression to test genetic variants 
 
 ## What is quantile regression GWAS?
 
-GWAS based on linear regression associates genetic variants with the average/mean of quantitative traits. GWAS based on quantile regression (QR) associates genetic variants with various quantiles of the phenotype distribution. For example, a variant may have a stronger effect at the upper quantiles than near the median. Looking across quantiles can reveal heterogeneous or subgroup-specific genetic effects that linear regression is underpowered to detect. 
+GWAS based on linear regression associates genetic variants with the average/mean of quantitative traits. GWAS based on quantile regression (QR) associates genetic variants with various quantiles of the phenotype distribution. Looking across quantiles can reveal heterogeneous or subgroup-specific genetic effects that linear regression is underpowered to detect. For example, a variant may have a stronger effect at the upper quantiles than near the median.
 QR GWAS is also generally less sensitive to monotonic transformations of the trait than linear GWAS, such as rank-based inverse normal transformation.
 
 ## Why SPA<sub>SQR</sub>?
