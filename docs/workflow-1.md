@@ -240,7 +240,7 @@ Optional:
 | `--output-z` | off | Adds the `Z_tau` columns derived from the quantile-specific $p$-values. |
 | `--threads` | `1` | Number of threads. To avoid contention, use fewer threads than available CPU cores. |
 
-SNP filters apply before association testing.
+SNPs that fail any of the following criteria are skipped during genome-wide association testing.
 
 | Flag | Default | Description |
 | --- | --- | --- |
