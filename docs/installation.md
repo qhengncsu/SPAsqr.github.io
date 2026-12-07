@@ -27,8 +27,8 @@ Download the archive for your platform from the [GRAB releases page](https://git
 
 ## External tools
 
-The tools you need depend on your workflow. Use LDAK-KVIK or REGENIE to train the LOCO PGS. Workflow 2 also uses PLINK 2 to build a sparse GRM.
+The tools you need depend on your workflow. We typically need LDAK-KVIK or REGENIE to train the LOCO PGS. Workflow 2 also uses PLINK 2 to build a sparse GRM.
 
-- [**LDAK-KVIK**](https://github.com/dougspeed/LDAK) — use **6.2 or later** to train the LOCO PGS on Linux. For the examples, download `ldak7.01.linux` and run `chmod +x ldak7.01.linux`.
+- [**LDAK-KVIK**](https://github.com/dougspeed/LDAK) — **6.2 or later** (Linux).
 - [**REGENIE**](https://rgcgithub.github.io/regenie/) — `conda install -c conda-forge -c bioconda regenie`.
-- [**PLINK 2**](https://www.cog-genomics.org/plink/2.0/) — for the sparse GRM in Workflow 2, use **[v2.0.0-a.7.0 (25 April 2026)](https://github.com/chrchang/plink-ng/releases/tag/v2.0.0-a.7.0) or later**. We recommend the tested stable release [v2.0.0-b.1.5](https://github.com/chrchang/plink-ng/releases/tag/v2.0.0-b.1.5). If your binary reports only `v2.0.0-a.7`, check `./plink2 --help make-grm-sparse` for the option and its threshold argument. The March 2026 build we tested lacked this option.
+- [**PLINK 2**](https://www.cog-genomics.org/plink/2.0/) — **[v2.0.0-a.7.0](https://github.com/chrchang/plink-ng/releases/tag/v2.0.0-a.7.0) or later**.

@@ -22,9 +22,9 @@ Several mechanisms could lead to effect size heterogeneity across quantiles.
 - **Gene–gene interactions (epistasis).** A variant may interact with another locus or with an individual’s broader polygenic background.
 - **Nonlinear biological effects.** A variant with a multiplicative effect may change a trait by the same percentage across its range, producing a larger absolute change at higher trait values.
 
-Which mechanisms explain the pattern at a given locus remains an open question. However, heterogeneous signals appear common across quantitative traits, and associations detected by QR GWAS can replicate across populations at rates comparable to those observed for linear GWAS.
+Which mechanisms explain the heterogeneity pattern at a given locus remains an open question. However, heterogeneous signals appear common across quantitative traits, and associations detected by QR GWAS can replicate across populations at rates comparable to those observed for linear GWAS.
 
-SPA<sub>SQR</sub> was designed for QR GWAS and can detect many associations that linear GWAS misses. At loci detected by both methods, SPA<sub>SQR</sub> can also provide stronger evidence of association. Its quantile-specific Z scores show how the direction and strength of association vary across the trait distribution. SPA<sub>SQR</sub> also offers a Wald test that assesses whether the effect sizes differ across quantiles.
+SPA<sub>SQR</sub> is designed for QR GWAS and can detect many associations that linear GWAS misses. At loci detected by both methods, SPA<sub>SQR</sub> can also provide stronger evidence of association. Its quantile-specific Z scores show how the direction and strength of association vary across the trait distribution. SPA<sub>SQR</sub> also offers a Wald test that assesses whether the effect sizes differ across quantiles.
 
 ## Why SPA<sub>SQR</sub>?
 
@@ -40,7 +40,7 @@ SPA<sub>SQR</sub> was designed for QR GWAS and can detect many associations that
 
 1. **Workflow 1 — LOCO PGS + SPA<sub>SQR</sub>.** For cohorts with mild relatedness, we first train the LOCO PGS with [LDAK-KVIK](https://dougspeed.com/ldak-kvik/) or [REGENIE](https://rgcgithub.github.io/regenie/). Then, we use the LOCO PGS as an offset in fitting null QR models. Finally, we use the residuals from the null QR models to perform GWAS in a score test framework.
 
-2. **Workflow 2 — LOCO PGS + GRM + SPA<sub>SQR</sub>.** For cohorts with strong relatedness, in addition to the steps of Workflow 1, we may incorporate a sparse genetic relationship matrix (GRM) to further calibrate the variance of the score statistic. To achieve this, we may compute a sparse GRM with [PLINK 2](https://www.cog-genomics.org/plink/2.0/) and supply the file to GRAB with the option `--sp-grm-plink2`. For admixed cohorts, we recommend against supplying a GRM because the GRM will be confounded with population structure.
+2. **Workflow 2 — LOCO PGS + GRM + SPA<sub>SQR</sub>.** For cohorts with strong relatedness, in addition to the steps of Workflow 1, we may incorporate a sparse genetic relationship matrix (GRM) to further calibrate the variance of the score statistic. To achieve this, we may compute a sparse GRM with [PLINK 2](https://www.cog-genomics.org/plink/2.0/) and supply the GRM file to GRAB with the option `--sp-grm-plink2`. For admixed cohorts, we recommend against supplying a GRM because the GRM will be confounded with population structure.
 
 3. **Effect-size estimation (optional).** To estimate the effect size of selected variants, run GRAB with `--spasqr-mode wald`. The Wald mode also provides standard errors and tests whether the effect size is different across quantiles.
 
