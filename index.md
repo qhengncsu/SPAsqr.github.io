@@ -58,4 +58,4 @@ SPA<sub>SQR</sub> was designed for QR GWAS and can detect many associations that
 
 This tutorial may be supplied to an AI agent as a step-by-step guide (or "context"), to running SPA<sub>SQR</sub>. For instance, one may give Claude Code/Codex the tutorial URL, and they will leverage the information in this tutorial to install the software and nail every detail in running an SPA<sub>SQR</sub> analysis. This is a simple way to minimize friction when using SPA<sub>SQR</sub> for your own research.
 
-Despite AI agents being all mighty and powerful, we welcome bug reports and suggestions at heng.qiang6@gmail.com to further improve the quality of our software.
+We welcome bug reports and suggestions at heng.qiang6@gmail.com to further improve the quality of our software.
