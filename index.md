@@ -13,9 +13,8 @@ SPA<sub>SQR</sub> applies smoothed quantile regression to test genetic variants 
 ## What is quantile regression GWAS?
 
 Linear GWAS tests whether a variant is associated with the mean of a quantitative trait. Quantile regression (QR) GWAS tests for association at different quantiles of the trait distribution.
-QR GWAS is also generally less sensitive to monotonic transformations of the trait than linear GWAS, such as rank-based inverse normal transformation.
 
-Looking across quantiles can reveal effects that vary in magnitude or direction. For example, a variant may have a stronger effect at the upper quantiles than near the median. QR GWAS can be more powerful than linear GWAS for such heterogeneous signals.
+Looking across quantiles can reveal effects that vary in magnitude or direction. For example, a variant may have a stronger effect at the upper quantiles than near the median. QR GWAS can be more powerful than linear GWAS for such heterogeneous signals. QR GWAS is also generally less sensitive to monotonic transformations of the trait than linear GWAS, such as rank-based inverse normal transformation.
 
 Several mechanisms could lead to effect size heterogeneity across quantiles.
 
