@@ -12,7 +12,7 @@ In cohorts with strong relatedness, a LOCO PGS offset alone may leave the tests 
 
 To further improve the calibration of our tests in the presence of strong relatedness, we include a **sparse genetic relationship matrix (GRM)** when estimating the variance of the score statistic under the null hypothesis. The matrix records how closely each pair is related. GRAB uses these pairwise coefficients to adjust the variance estimate, which helps correct both inflation and deflation of the association test. For admixed cohorts, we recommend omitting the GRM because population structure can confound estimates of relatedness.
 
-The example below builds a sparse GRM with PLINK 2 v2.0.0-b.1.5 (see [minimum version and installation instructions]({{ site.baseurl }}/docs/installation.html#external-tools)) and adds it to [Workflow 1]({{ site.baseurl }}/docs/workflow-1.html).
+The example below builds a sparse GRM with PLINK 2 and adds it to [Workflow 1]({{ site.baseurl }}/docs/workflow-1.html).
 
 ## Complete pipeline
 
@@ -82,7 +82,7 @@ PLINK 2 writes the matrix to `simu_geno.grm.sp` and the participant IDs to `simu
 4   3   0.2503      # consistent with half siblings
 ```
 
-These are estimated genetic relationship coefficients. The expected values are 0.5 for a parent and child or full siblings, 0.25 for half siblings, and 0.125 for first cousins. Several pedigree relationships can have the same expected value.
+These are estimated genetic relationship coefficients. For example, a parent and child have an expected coefficient of 0.5, as do full siblings. The expected coefficient is 0.25 for half siblings and 0.125 for first cousins.
 
 ### 5. Run SPA<sub>SQR</sub> with the GRM
 
@@ -98,18 +98,18 @@ These are estimated genetic relationship coefficients. The expected values are 0
     --out spasqr_results
 ```
 
-Add `--sp-grm-plink2 simu_geno.grm.sp` to the command from Workflow 1. GRAB uses the sparse GRM to adjust the variance of each score statistic.
+Add `--sp-grm-plink2 simu_geno.grm.sp` to the command from Workflow 1. GRAB will use the sparse GRM to adjust the variance of each score statistic.
 
 ## Other options
 
 ### Use LOCO PGS from REGENIE as the offset
 {: #regenie-instead-of-ldak-kvik }
 
-To use LOCO PGS from REGENIE in place of LOCO PGS from LDAK-KVIK, train the LOCO PGS as described in [Workflow 1]({{ site.baseurl }}/docs/workflow-1.html#regenie-instead-of-ldak-kvik). In step 5, pass GRAB the REGENIE prediction list with `--pred-list simu_geno_regenie_pred.list` and use the sparse GRM from step 4.
+Use REGENIE to train the LOCO PGS as described in [Workflow 1]({{ site.baseurl }}/docs/workflow-1.html#regenie-instead-of-ldak-kvik). In step 5, pass GRAB the REGENIE prediction list with `--pred-list simu_geno_regenie_pred.list` and include the sparse GRM from step 4.
 
 ### GRM from other tools: `--sp-grm-grab`
 
-If you used another tool to build the GRM, you can supply a single text file with participant IDs using `--sp-grm-grab` in place of `--sp-grm-plink2`.
+If you used another tool to build the GRM, you can supply a GRM through the option `--sp-grm-grab` in place of `--sp-grm-plink2`. However, the file must adhere to the following format.
 
 ```
 # Illustrative GRAB-format rows
