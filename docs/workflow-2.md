@@ -10,7 +10,7 @@ has_children: false
 
 In cohorts with strong relatedness, a LOCO PGS offset alone may leave the tests poorly calibrated. REGENIE’s LOCO PGS is usually less predictive than LDAK-KVIK’s, and the type I error rate can remain inflated. With LDAK-KVIK’s LOCO PGS, the adjustment can instead deflate the test statistics.
 
-To further improve the calibration of our tests in the presence of strong relatedness, we include a **sparse genetic relationship matrix (GRM)** when estimating the variance of the score statistic under the null hypothesis. The matrix records how closely each pair is related. GRAB uses these pairwise coefficients to adjust the variance estimate, which helps correct both inflation and deflation of the association test. For admixed cohorts, we recommend omitting the GRM because population structure can confound estimates of relatedness.
+To further improve the calibration of our tests in the presence of strong relatedness, we include a **sparse genetic relationship matrix (GRM)** when estimating the variance of the score statistic under the null hypothesis. The matrix records how closely each pair is related. GRAB uses these pairwise coefficients to adjust the variance estimate, which helps correct both inflation and deflation of the association test. For admixed cohorts, we recommend omitting the GRM because population structure can confound estimates of relatedness. If no GRM is provided, GRAB uses an identity matrix as the GRM.
 
 The example below builds a sparse GRM with PLINK 2 and adds it to [Workflow 1]({{ site.baseurl }}/docs/workflow-1.html).
 
